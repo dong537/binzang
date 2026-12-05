@@ -12,7 +12,7 @@ jobs:
     name: 打包报告与工作簿
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
