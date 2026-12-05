@@ -11,6 +11,14 @@
 *.parquet
 *.feather
 
+# ---- 全量明细：压缩后的 parquet 入库（83.7 MB，单文件最大 28 MB） ----
+!/data/full/
+!/data/full/*.parquet
+!/data/full/*.md
+
+# ---- CSV 还原输出，不上传 ----
+/export/
+
 # ---- 交付：只保留正式工作簿 ----
 /*.xlsx
 !/deliverables/*.xlsx

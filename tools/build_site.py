@@ -101,15 +101,22 @@ def title_of(text: str, fallback: str) -> str:
 
 
 def rewrite_links(html: str) -> str:
-    """站内 .md 链接改成 .html，跨目录的 ../docs/x.md 也归一。"""
+    """站内 .md 链接改成 .html；指向 docs 之外的（../data/...）转到 GitHub。"""
+    repo = "https://github.com/dong537/binzang/blob/main"
+
     def repl(m):
         href = m.group(1)
         if href.startswith(("http://", "https://", "mailto:", "#")):
             return m.group(0)
         head, _, tail = href.partition("#")
+        fragment = ("#" + tail) if tail else ""
+        if head.startswith("../"):
+            # docs/ 之外的文件（如 data/full/README.md）在站点里不存在，
+            # 直接指向仓库对应路径，避免 404。
+            return 'href="%s/%s%s"' % (repo, head[3:], fragment)
         if head.endswith(".md"):
             head = head.rsplit("/", 1)[-1][:-3] + ".html"
-        return 'href="%s%s"' % (head, ("#" + tail) if tail else "")
+        return 'href="%s%s"' % (head, fragment)
 
     return re.sub(r'href="([^"]+)"', repl, html)
 

@@ -32,16 +32,17 @@ cd binzang
 pip install -r requirements.txt
 ```
 
-扫描脚本需要在仓库外准备两处数据，用环境变量指过去（不设则回落到仓库内相对路径）：
+扫描脚本只需在仓库外准备一处数据（工商全量池），用环境变量指过去（不设则回落到仓库内相对路径）：
 
 | 变量 | 指向 | 说明 |
 |---|---|---|
 | `BINZANG_ROOT` | 项目根目录 | 产物写入 `data/`、`qc/`，默认取本仓库根 |
 | `BINZANG_POOL` | `...\全国数据\_行业分区` | 3124 个 parquet 的行业分区目录，默认 `./pool/_行业分区` |
-| `BINZANG_QCC` | 企查查合并 parquet | 仅 `s74` 需要，默认 `./data/企查查导出_r3_全量.parquet` |
+| `BINZANG_QCC` | 企查查合并 parquet | 仅 `s74` 需要，**已入库**，默认 `./data/full/企查查导出_r3_全量.parquet` |
 
 ```bash
 export BINZANG_POOL="/path/to/全国数据/_行业分区"
+python scripts/s74_bm_profile_qcc.py    # 企查查画像：60,878 行（秒级，数据已入库）
 python scripts/s73_bm_scan_pool.py      # 全池首扫：282,052 行（约 25 分钟）
 python scripts/s77_bm_extended_scan.py  # 扩展词重扫：+84,890 行（约 30 分钟）
 python scripts/s83_bm_platform_eligibility.py  # 可上架性分级
@@ -49,20 +50,24 @@ python scripts/s83_bm_platform_eligibility.py  # 可上架性分级
 
 完整链路与产物对照见 [docs/METHOD.md](docs/METHOD.md)。
 
-> 注：脚本内的路径常量已统一改为环境变量读取。`s74` 读取的企查查源 parquet 未入库（约 2 GB），需自备。
+> 数据已随仓库分发：`data/full/` 有 8 张逐行明细表（1,441,849 行 / 83.7 MB，zstd parquet），
+> `s74` 可直接跑；只有 30 GB 的工商全量池需要自备。CSV 还原用 `python tools/export_csv.py`。
 
 ## 仓库结构
 
 ```
 docs/            分析报告（Markdown，自动发布为站点）
 scripts/         可复现分析脚本 s73–s83 + mnorm.py（GB32100 校验纯函数）
-data/summary/    汇总指标 JSON 与可直接核查的小体量 CSV
+data/summary/    汇总指标 JSON 与可直接核查的小体量 CSV（1.3 MB）
+data/full/       8 张逐行明细表（1,441,849 行 / 83.7 MB，zstd parquet）
 deliverables/    殡葬行业分析工作簿（21 sheet）
-tests/           数据契约、口径自洽、代码校验、脚本可导入性
-tools/           静态站点构建
+tests/           全量数据契约、口径自洽、代码校验、脚本可导入性
+tools/           静态站点构建、数据打包与 CSV 还原
 ```
 
-原始导出、中间大表（127–154 MB 的扫描结果、46 MB 交叉明细）不入库，见 [data/README.md](data/README.md)。
+`data/full/` 是全部结论的行级底稿：报告里的 60,542 / 308 / 7 / 21、282,052 / 84,890 / 366,942、
+1,326 / 15、191 行改名核查，每一个数都能在明细里逐条数出来。
+未入库的只有 30 GB 工商全量池（第三方数据，用 `BINZANG_POOL` 指向本地副本），见 [data/README.md](data/README.md)。
 
 ## CI / CD
 

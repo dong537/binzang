@@ -7,7 +7,7 @@ import pandas as pd
 from mnorm import uscc_ok, uscc_norm
 
 ROOT = os.environ.get("BINZANG_ROOT", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SRC = os.environ.get("BINZANG_QCC", os.path.join(ROOT, "data", "企查查导出_r3_全量.parquet"))
+SRC = os.environ.get("BINZANG_QCC", os.path.join(ROOT, "data", "full", "企查查导出_r3_全量.parquet"))
 OUT = os.path.join(ROOT, "data", "殡葬_企查查明细_清洗.csv")
 LOG = os.path.join(ROOT, "qc", "殡葬_企查查画像.json")
 
