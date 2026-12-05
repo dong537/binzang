@@ -28,9 +28,12 @@ jobs:
       - name: 打包
         run: |
           mkdir -p dist
-          zip -r "dist/binzang-${GITHUB_REF_NAME}.zip" docs data/summary deliverables README.md \
+          zip -r "dist/binzang-${GITHUB_REF_NAME}.zip" \
+            docs data/summary data/full deliverables README.md \
             -x "*.DS_Store"
           sha256sum dist/*.zip | tee dist/SHA256SUMS.txt
+          echo "### 发布包" >> "$GITHUB_STEP_SUMMARY"
+          ls -lh dist/*.zip >> "$GITHUB_STEP_SUMMARY"
 
       - name: 创建 Release
         uses: softprops/action-gh-release@v2
@@ -40,10 +43,14 @@ jobs:
             殡葬登记主体 × 2.65 亿工商全量池的核对产物。
 
             - `docs/`：交叉分析、可上架性、方法与变更日志
-            - `data/summary/`：可复核的汇总指标与逐行明细
+            - `data/full/`：8 张逐行明细（1,441,849 行，zstd parquet）——每个结论的行级底稿
+            - `data/summary/`：汇总指标 JSON 与可直接核查的小体量 CSV
             - `deliverables/`：21 sheet 分析工作簿
 
-            登记状态不代表当前营业；本发布不含第三方原始导出与全量池。
+            登记状态不代表当前营业；不含 30 GB 第三方工商全量池本体。
+            源快照已剔除手机号 / 更多电话 / 邮箱三列个人信息。
+
+            `python tools/export_csv.py` 可把 parquet 还原为 CSV。
           files: |
             dist/*.zip
             dist/SHA256SUMS.txt
