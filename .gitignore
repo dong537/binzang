@@ -1,0 +1,43 @@
+# ---- 数据：只保留汇总指标，原始与中间数据不进库 ----
+/data/*
+!/data/README.md
+!/data/summary/
+/data/summary/*
+!/data/summary/*.json
+!/data/summary/*.csv
+
+/qc/
+/pool/
+*.parquet
+*.feather
+
+# ---- 交付：只保留正式工作簿 ----
+/*.xlsx
+!/deliverables/*.xlsx
+
+# ---- 构建产物 ----
+/site/
+/_site/
+dist/
+.build/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# ---- 编辑器与系统 ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- 本地环境文件 ----
+.env
+.env.*

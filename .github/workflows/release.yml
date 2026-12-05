@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: 打包报告与工作簿
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 校验发布内容与 tag 一致
+        run: |
+          git describe --tags --abbrev=0
+          ls docs deliverables
+
+      - name: 打包
+        run: |
+          mkdir -p dist
+          zip -r "dist/binzang-${GITHUB_REF_NAME}.zip" docs data/summary deliverables README.md \
+            -x "*.DS_Store"
+          sha256sum dist/*.zip | tee dist/SHA256SUMS.txt
+
+      - name: 创建 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: 殡葬主体数据核对 ${{ github.ref_name }}
+          body: |
+            殡葬登记主体 × 2.65 亿工商全量池的核对产物。
+
+            - `docs/`：交叉分析、可上架性、方法与变更日志
+            - `data/summary/`：可复核的汇总指标与逐行明细
+            - `deliverables/`：21 sheet 分析工作簿
+
+            登记状态不代表当前营业；本发布不含第三方原始导出与全量池。
+          files: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true

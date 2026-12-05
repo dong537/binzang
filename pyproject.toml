@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "binzang"
+version = "0.1.0"
+description = "殡葬登记主体与 2.65 亿工商全量池的交叉核对、分层与可上架性分级"
+requires-python = ">=3.10"
+dependencies = ["pandas>=2.0,<3.0", "pyarrow>=14.0", "openpyxl>=3.1"]
+
+# ---------------- 静态检查 ----------------
+# 只开“真错”类规则：语法错误、未定义名、f-string 占位错误。
+# 历史脚本是流水线式写法，风格类规则（行长、未使用变量）会淹没信号，故不启用。
+[tool.ruff]
+target-version = "py310"
+line-length = 200
+exclude = [".venv", "site", "deliverables"]
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]
+
+# ---------------- 测试 ----------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+filterwarnings = ["ignore::DeprecationWarning"]

@@ -1,0 +1,68 @@
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "deliverables/**"
+      - "tools/build_site.py"
+      - "requirements.txt"
+      - "README.md"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    name: 构建静态站点
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: 只装站点所需依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install "markdown>=3.6"
+
+      - name: 渲染 docs/*.md
+        run: python tools/build_site.py
+
+      - name: 检查产物完整性
+        run: |
+          test -f site/index.html
+          test -f site/assets/style.css
+          pages=$(find site -maxdepth 1 -name "*.html" | wc -l)
+          echo "生成页面数：$pages"
+          test "$pages" -ge 6
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    name: 部署到 GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
