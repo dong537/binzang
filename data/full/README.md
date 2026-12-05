@@ -52,3 +52,10 @@ python tools/export_csv.py --only 工商全量   # 只导出匹配的表
 | 养老线主表 `master_org_v3xx_final.csv` | 55–71 MB/版 | 属另一条线（v3.32），本仓库只做殡葬 |
 
 重建链路见 [../docs/METHOD.md](../docs/METHOD.md)，环境变量见 [../scripts/README.md](../scripts/README.md)。
+
+## 在线查看
+
+站点「数据浏览」页（<https://dong537.github.io/binzang/data.html>）由本目录 parquet 构建时直接渲染：
+每张表的行数、全部字段名、6 行等距抽样。原始文件不在 Pages 上，站内 <code>/data/full/xxx.parquet</code> 会 404，
+下载请用页面里的 raw 直链或 [Release](https://github.com/dong537/binzang/releases/latest) 整包。
+

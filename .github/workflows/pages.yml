@@ -6,7 +6,9 @@ on:
     paths:
       - "docs/**"
       - "deliverables/**"
+      - "data/full/**"
       - "tools/build_site.py"
+      - "tools/build_data_page.py"
       - "requirements.txt"
       - "README.md"
       - ".github/workflows/pages.yml"
@@ -37,18 +39,19 @@ jobs:
       - name: 只装站点所需依赖
         run: |
           python -m pip install --upgrade pip
-          pip install "markdown>=3.6"
+          pip install "markdown>=3.6" "pyarrow>=14.0"
 
-      - name: 渲染 docs/*.md
+      - name: 渲染 docs/*.md 与 data/full 数据页
         run: python tools/build_site.py
 
       - name: 检查产物完整性
         run: |
           test -f site/index.html
           test -f site/assets/style.css
+          test -f site/data.html
           pages=$(find site -maxdepth 1 -name "*.html" | wc -l)
           echo "生成页面数：$pages"
-          test "$pages" -ge 6
+          test "$pages" -ge 7
 
       - uses: actions/configure-pages@v5
 

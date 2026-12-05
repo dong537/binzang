@@ -60,6 +60,25 @@ th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-ali
 th{background:#f6f3ec;font-weight:600}
 tr:nth-child(even) td{background:#fdfcf9}
 blockquote{margin:16px 0;padding:10px 16px;border-left:3px solid var(--accent);background:#f7f4ee;color:var(--muted)}
+.meta{color:var(--muted);font-size:13px;line-height:1.7;margin:6px 0 12px}
+.muted{color:#a8b0bd}
+.pill{display:inline-block;padding:1px 9px;margin-right:6px;border:1px solid var(--line);
+  border-radius:999px;background:#f6f3ec;font-size:12px;color:var(--accent)}
+.tblwrap{margin:10px 0;border:1px solid var(--line);border-radius:8px;overflow:auto}
+.tblwrap table{margin:0;border:0}
+.tblwrap th,.tblwrap td{white-space:nowrap;border-left:0;border-right:0}
+.tblwrap.wrap-cells td,.tblwrap.wrap-cells th{white-space:normal}
+.tblwrap.wrap-cells td:nth-child(-n+4),.tblwrap.wrap-cells th:nth-child(-n+4){white-space:nowrap}
+.tblwrap.preview td:first-child{white-space:normal;max-width:250px;min-width:150px}
+details{margin:14px 0;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:#fdfcf9}
+summary{cursor:pointer;color:var(--accent);font-size:14px}
+.cols{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cols code{font-size:12px;background:#f2efe9}
+.btn{display:inline-block;padding:7px 14px;margin:4px 8px 4px 0;border-radius:6px;
+  background:var(--accent);color:#fff;text-decoration:none;font-size:14px}
+.btn:hover{opacity:.9}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+section{scroll-margin-top:24px}
 hr{border:0;border-top:1px solid var(--line);margin:28px 0}
 footer{margin-top:26px;color:var(--muted);font-size:12px}
 @media (max-width:860px){.wrap{grid-template-columns:1fr;padding:20px 14px 60px}
@@ -137,17 +156,21 @@ def build() -> int:
     for p in files:
         label = NAV_LABELS.get(p.name, titles[p.name])
         nav_items.append((p.name.replace(".md", ".html"), label))
+        if p.name == "37_企查查r3校对_2026-12-02.md":
+            nav_items.append(("data.html", "数据浏览 · 8 张表"))
+
+    def nav_for(current: str) -> str:
+        return "\n  ".join(
+            '<a href="%s"%s>%s</a>' % (href, ' class="on"' if href == current else "", label)
+            for href, label in nav_items
+        )
 
     for p in files:
         raw = p.read_text(encoding="utf-8")
         body = markdown.markdown(raw, extensions=MD_EXTENSIONS, output_format="html5")
         body = rewrite_links(body)
         current = p.name.replace(".md", ".html")
-        nav = "\n  ".join(
-            '<a href="%s"%s>%s</a>' % (href, ' class="on"' if href == current else "", label)
-            for href, label in nav_items
-        )
-        html = PAGE.format(title=titles[p.name], nav=nav, body=body)
+        html = PAGE.format(title=titles[p.name], nav=nav_for(current), body=body)
         (OUT / current).write_text(html, encoding="utf-8")
         print("built", current)
 
@@ -158,6 +181,16 @@ def build() -> int:
         for f in xlsx:
             shutil.copy2(f, OUT / "deliverables" / f.name)
         print("copied", len(xlsx), "workbook(s)")
+
+    # 数据浏览页：直接读 data/full/*.parquet 渲染结构与样例
+    try:
+        from build_data_page import build_page
+    except ImportError as exc:  # 缺 pyarrow 时降级，不阻断文档站
+        print("skip data.html:", exc)
+    else:
+        n_tables = build_page(OUT, PAGE, nav_for("data.html"),
+                              "数据浏览 · 8 张逐行明细")
+        print("built data.html (%d tables)" % n_tables)
     return len(files)
 
 

@@ -36,6 +36,7 @@
 ## 数据
 
 全部逐行明细随仓库分发，在 [`data/full/`](../data/full/README.md)：**8 张表 / 1,441,849 行 / 83.7 MB**（zstd parquet，单文件最大 28 MB）。
+站内「[数据浏览](https://dong537.github.io/binzang/data.html)」页把这 8 张表逐张摊开：行数、全部字段名、6 行等距抽样，全部由构建时直接读 parquet 生成。
 
 | 表 | 行数 | 能复核什么 |
 |---|---:|---|
